@@ -28,7 +28,7 @@ jobs:
       - run: npm run build
         env:
           # Assets load from /<repo-name>/, whatever the repo is called.
-          VITE_BASE: /${{ github.event.repository.name }}/
+          VITE_BASE: /
           # The assistant (src/assistant/). On by default; to switch it off, add a repository
           # variable VITE_ENABLE_ASSISTANT = false (Settings > Secrets and variables > Actions > Variables)
           # and re-run this workflow. The Worker URL is public; the model key lives only in the Worker.
