@@ -684,3 +684,12 @@ textarea.field { padding: var(--space-3) var(--space-4); line-height: 1.4; resiz
 .dictate-wrap { position: relative; display: block; }
 .dictate-wrap > .field { width: 100%; padding-right: 52px; }
 .mic-inset { position: absolute; top: 6px; right: 6px; width: 36px; height: 36px; border: 0; background: transparent; }
+.mic-status {
+  position: fixed; left: 50%; bottom: calc(var(--space-6) + 72px + env(safe-area-inset-bottom)); z-index: 30; transform: translateX(-50%);
+  display: flex; align-items: center; gap: var(--space-2); width: max-content; max-width: min(560px, calc(100vw - 32px));
+  padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); background: var(--ink); color: var(--surface-raised);
+  font-size: 15px; line-height: 1.4; text-align: left; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18); pointer-events: none;
+}
+.mic-status.is-error { background: var(--danger); color: var(--on-danger); }
+.mic-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--danger); animation: mic-pulse 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .mic-dot { animation: none; } }

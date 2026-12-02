@@ -5,10 +5,11 @@ const Recognition = typeof window !== 'undefined' ? window.SpeechRecognition || 
 export const dictationSupported = typeof Recognition === 'function';
 
 const ERRORS = {
-  'not-allowed': 'Microphone access is blocked. Allow it in your browser settings to use voice.',
+  'not-allowed': 'Microphone access is blocked. Click the mic or lock icon in the address bar and allow the microphone.',
   'service-not-allowed': 'Microphone access is blocked. Allow it in your browser settings to use voice.',
   'audio-capture': 'No microphone was found.',
-  network: 'Voice needs an internet connection.',
+  network: "Couldn't reach the speech service. Check your internet connection, or try Chrome or Edge.",
+  'no-speech': "I didn't hear anything. Check that the right microphone is selected: click the mic icon in the address bar.",
 };
 
 // Only one field listens at a time.
@@ -19,27 +20,40 @@ export function stopDictation() {
   active = null;
 }
 
-// Listens for one phrase. onText gets the final words; onEnd runs once with an error message or null.
-export function startDictation({ onText, onEnd }) {
+// Listens for one phrase. onHeard gets the words so far while speaking, onText the final words,
+// and onEnd runs once with an error message or null.
+export function startDictation({ onText, onHeard, onEnd }) {
   stopDictation();
   const rec = new Recognition();
   rec.lang = document.documentElement.lang || navigator.language || 'en-US';
-  rec.interimResults = false;
+  rec.interimResults = true;
   rec.maxAlternatives = 1;
   let error = null;
+  let finalText = '';
+  let heard = '';
   rec.onresult = (event) => {
-    const text = Array.from(event.results).map((r) => r[0].transcript).join(' ').trim();
-    if (text) onText(text);
+    const all = Array.from(event.results);
+    finalText = all.filter((r) => r.isFinal).map((r) => r[0].transcript).join(' ').trim();
+    heard = all.map((r) => r[0].transcript).join(' ').trim();
+    onHeard?.(heard);
   };
   rec.onerror = (event) => {
-    if (event.error !== 'no-speech' && event.error !== 'aborted') error = ERRORS[event.error] || 'Voice input stopped. Try again.';
+    if (event.error !== 'aborted') error = ERRORS[event.error] || `Voice input stopped (${event.error}). Try again.`;
   };
   rec.onend = () => {
     if (active === rec) active = null;
-    onEnd(error);
+    // Stopping early can end before the last words are final; keep what was heard.
+    const text = finalText || heard;
+    if (text) onText(text);
+    onEnd(text ? null : error);
   };
   active = rec;
-  rec.start();
+  try {
+    rec.start();
+  } catch {
+    active = null;
+    onEnd('Voice input could not start. Try again.');
+  }
   return rec;
 }
 

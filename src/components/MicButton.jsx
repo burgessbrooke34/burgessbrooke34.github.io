@@ -4,12 +4,20 @@ import { Icons } from './ui.jsx';
 
 // Mic button for a text field. Tap, speak, and the words are added to the field.
 // Pass setValue (a state setter) to append, or onText to handle the words yourself.
+// While listening, a status pill at the bottom of the screen shows what it hears, or why it stopped.
 export function MicButton({ setValue, onText, maxLength, label = 'Speak instead of typing', className = '' }) {
   const [listening, setListening] = useState(false);
+  const [heard, setHeard] = useState('');
   const [error, setError] = useState(null);
   const rec = useRef(null);
 
   useEffect(() => () => rec.current?.abort(), []);
+  // Errors stay up long enough to read, then clear.
+  useEffect(() => {
+    if (!error) return undefined;
+    const t = setTimeout(() => setError(null), 8000);
+    return () => clearTimeout(t);
+  }, [error]);
   if (!dictationSupported) return null;
 
   const toggle = () => {
@@ -18,15 +26,20 @@ export function MicButton({ setValue, onText, maxLength, label = 'Speak instead 
       return;
     }
     setError(null);
+    setHeard('');
     setListening(true);
     rec.current = startDictation({
+      onHeard: setHeard,
       onText: (text) => (onText ? onText(text) : setValue((v) => appendDictation(v, text, maxLength))),
       onEnd: (message) => {
         setListening(false);
+        setHeard('');
         setError(message);
       },
     });
   };
+
+  const status = listening ? heard || 'Listening… start speaking' : error;
 
   return (
     <>
@@ -35,12 +48,17 @@ export function MicButton({ setValue, onText, maxLength, label = 'Speak instead 
         className={`mic${listening ? ' is-listening' : ''} ${className}`}
         aria-pressed={listening}
         aria-label={listening ? 'Stop listening' : label}
-        title={error || (listening ? 'Listening… tap to stop' : label)}
+        title={listening ? 'Listening… tap to stop' : label}
         onClick={toggle}
       >
         <Icons.mic />
       </button>
-      {error && <span role="alert" className="sr-only">{error}</span>}
+      {status && (
+        <span role={error && !listening ? 'alert' : 'status'} className={`mic-status${error && !listening ? ' is-error' : ''}`}>
+          {listening && <span className="mic-dot" aria-hidden="true" />}
+          {status}
+        </span>
+      )}
     </>
   );
 }
