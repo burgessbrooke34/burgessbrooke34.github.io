@@ -118,6 +118,8 @@ export function AuthProvider({ children }) {
         // Phones and emails shouldn't stay on a shared device after logging out.
         await terminate(db);
         await clearIndexedDbPersistence(db).catch(() => {});
+        // Start over on Home, so logging back in doesn't land on the Me page you signed out from.
+        window.history.replaceState(null, '', `${window.location.pathname}#/`);
         window.location.reload();
       },
     }),
