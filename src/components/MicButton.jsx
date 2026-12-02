@@ -11,7 +11,10 @@ export function MicButton({ setValue, onText, maxLength, label = 'Speak instead 
   const [error, setError] = useState(null);
   const rec = useRef(null);
 
-  useEffect(() => () => rec.current?.abort(), []);
+  useEffect(() => () => {
+    if (rec.current) rec.current.stoppedByUser = true;
+    rec.current?.abort();
+  }, []);
   // Errors stay up long enough to read, then clear.
   useEffect(() => {
     if (!error) return undefined;
@@ -22,6 +25,7 @@ export function MicButton({ setValue, onText, maxLength, label = 'Speak instead 
 
   const toggle = () => {
     if (listening) {
+      // Stopping keeps whatever was heard; if nothing was, the status says why.
       rec.current?.stop();
       return;
     }
