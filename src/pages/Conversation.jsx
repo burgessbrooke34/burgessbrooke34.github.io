@@ -53,7 +53,7 @@ export default function Conversation() {
   if (loadError || conversation === null) {
     return (
       <>
-        <TopBar><Link to="/messages" className="topbar-back">‹ Messages</Link>Conversation</TopBar>
+        <TopBar><Link to="/messages" className="topbar-back">‹ Chat</Link>Conversation</TopBar>
         <section className="hero">
           <h1 className="display-sm">This conversation isn’t available.</h1>
           <p className="muted">{loadError || 'It may have been removed or you may not be a participant.'}</p>
@@ -66,7 +66,7 @@ export default function Conversation() {
   return (
     <>
       <TopBar>
-        <Link to="/messages" className="topbar-back">‹ Messages</Link>
+        <Link to="/messages" className="topbar-back">‹ Chat</Link>
         <span className="topbar-title">{conversation ? otherName : 'Conversation'}</span>
       </TopBar>
       <section className="band band-alt chat-band" aria-label={`Conversation with ${otherName}`}>

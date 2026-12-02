@@ -11,7 +11,7 @@ import {
   subscribeToRooms,
 } from '../lib/public-chat.js';
 import { Avatar, ErrorNote, Icons } from '../components/ui.jsx';
-import { TopBar } from '../components/Layout.jsx';
+import { ChatTabs, TopBar } from '../components/Layout.jsx';
 
 function RoomLink({ room, subtitle }) {
   return (
@@ -81,8 +81,9 @@ export default function Chat() {
     <>
       <TopBar>Chat</TopBar>
       <section className="hero enter">
-        <h1 className="display">Community chat.</h1>
-        <p className="lede">Public rooms everyone in the community can read and join. For private talks, use Messages.</p>
+        <h1 className="display">Chat.</h1>
+        <p className="lede">Public rooms everyone in the community can read and join.</p>
+        <ChatTabs />
       </section>
       <section className="band band-alt band-fill" aria-label="Chat rooms">
         <div className="band-inner messages-list">

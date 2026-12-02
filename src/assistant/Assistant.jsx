@@ -76,6 +76,12 @@ export default function Assistant() {
 
   const initial = useMemo(loadChat, []);
   const [open, setOpen] = useState(false);
+  // Other screens (Home's "Ask the assistant") open the panel with this event.
+  useEffect(() => {
+    const show = () => setOpen(true);
+    window.addEventListener('open-assistant', show);
+    return () => window.removeEventListener('open-assistant', show);
+  }, []);
   const [messages, setMessagesState] = useState(initial.messages);
   const [actions, setActionsState] = useState(initial.actions);
   const [live, setLive] = useState('');

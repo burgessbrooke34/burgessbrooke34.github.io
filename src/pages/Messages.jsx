@@ -5,7 +5,7 @@ import { useData } from '../lib/data.jsx';
 import { subscribeToConversations } from '../lib/chat.js';
 import { friendlyError } from '../lib/errors.js';
 import { Avatar, ErrorNote, formatWhen } from '../components/ui.jsx';
-import { TopBar } from '../components/Layout.jsx';
+import { ChatTabs, TopBar } from '../components/Layout.jsx';
 
 const latestFirst = (a, b) => (b.updatedAt?.toMillis?.() ?? 0) - (a.updatedAt?.toMillis?.() ?? 0);
 
@@ -30,10 +30,11 @@ export default function Messages() {
 
   return (
     <>
-      <TopBar>Messages</TopBar>
+      <TopBar>Chat</TopBar>
       <section className="hero enter">
-        <h1 className="display">Messages.</h1>
+        <h1 className="display">Chat.</h1>
         <p className="lede">Private conversations with community members.</p>
+        <ChatTabs />
       </section>
       <section className="band band-alt band-fill" aria-label="Your conversations">
         <div className="band-inner messages-list">
