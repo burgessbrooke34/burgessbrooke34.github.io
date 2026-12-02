@@ -1,8 +1,18 @@
 // Voice to text, using the browser's built-in speech recognition (Chrome, Edge, Safari).
 // Where the browser has none (Firefox), dictationSupported is false and the mic buttons hide themselves.
 
+import { APP_CHECK_SITE_KEY } from '../firebase.config.js';
+import { recordingSupported, startRecording } from './transcribe.js';
+
 const Recognition = typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : undefined;
-export const dictationSupported = typeof Recognition === 'function';
+const browserSupported = typeof Recognition === 'function';
+// Backup: record and transcribe with Gemini, where the browser's speech service is missing or unreachable.
+const backupSupported = recordingSupported && Boolean(APP_CHECK_SITE_KEY);
+export const dictationSupported = browserSupported || backupSupported;
+
+// Once the browser's speech service fails to connect, use the backup for the rest of the visit.
+const BACKUP_ERRORS = new Set(['network', 'service-not-allowed', 'language-not-supported']);
+let useBackup = !browserSupported;
 
 const ERRORS = {
   'not-allowed': 'Microphone access is blocked. Click the mic or lock icon in the address bar and allow the microphone.',
@@ -27,10 +37,22 @@ function silentStop(gotAudio, gotSound) {
   return "I heard sound but couldn't make out words. Try again and speak clearly, a little closer to the mic.";
 }
 
-// Listens for one phrase. onHeard gets the words so far while speaking, onText the final words,
-// and onEnd runs once with an error message or null.
+// Listens for one phrase. onHeard gets the words so far (or a status line) while listening, onText
+// the final words, and onEnd runs once with an error message or null.
 export function startDictation({ onText, onHeard, onEnd }) {
   stopDictation();
+  if (useBackup && backupSupported) {
+    const control = startRecording({
+      onText,
+      onStatus: (status) => onHeard?.(status),
+      onEnd: (message) => {
+        if (active === control) active = null;
+        onEnd(message);
+      },
+    });
+    active = control;
+    return control;
+  }
   const rec = new Recognition();
   rec.lang = document.documentElement.lang || navigator.language || 'en-US';
   rec.interimResults = true;
@@ -51,6 +73,11 @@ export function startDictation({ onText, onHeard, onEnd }) {
   };
   rec.onerror = (event) => {
     if (event.error === 'aborted' && rec.stoppedByUser) return;
+    if (BACKUP_ERRORS.has(event.error) && backupSupported) {
+      useBackup = true;
+      error = "Your browser's speech service isn't reachable, so I switched to backup voice input. Tap the mic and speak again.";
+      return;
+    }
     error = ERRORS[event.error] || `Voice input stopped (${event.error}). Try again.`;
   };
   rec.onend = () => {
