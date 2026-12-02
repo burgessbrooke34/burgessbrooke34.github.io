@@ -1,8 +1,9 @@
 import { friendlyError } from '../lib/errors.js';
 
 const CHAT_MESSAGES = {
-  'chat/unauthorized': 'Your sign-in expired. Try again, or log out and back in.',
-  'chat/rate-limited': "You've asked a lot this hour. Try again a bit later.",
+  'chat/app-check': "The assistant couldn't verify this site (App Check). Check the App Check setup in the Firebase console.",
+  'chat/not-enabled': 'The assistant is not turned on for this project yet. Enable Firebase AI Logic in the Firebase console.',
+  'chat/rate-limited': "The assistant is busy right now. Wait a minute and try again.",
   'chat/timeout': 'The assistant took too long to answer.',
   'chat/unavailable': "The assistant isn't available right now.",
   'chat/upstream': 'The assistant ran into a problem partway through.',

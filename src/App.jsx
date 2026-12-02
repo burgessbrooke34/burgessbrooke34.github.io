@@ -22,7 +22,6 @@ import ChatRoom from './pages/ChatRoom.jsx';
 import Me from './pages/Me.jsx';
 import EditProfile from './pages/EditProfile.jsx';
 import Admin from './pages/Admin.jsx';
-import Search from './pages/Search.jsx';
 
 function Gate() {
   const { user, member, banned, isAdmin } = useAuth();
@@ -49,7 +48,6 @@ function Gate() {
               </Route>
             </Route>
             <Route path="calendar" element={<CalendarPage />} />
-            <Route path="search" element={<Search />} />
             <Route path="members" element={<Members />} />
             <Route path="members/:memberId" element={<MemberProfile />} />
             <Route path="messages" element={<Messages />} />

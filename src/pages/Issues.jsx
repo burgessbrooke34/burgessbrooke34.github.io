@@ -55,7 +55,6 @@ export default function IssuesPage() {
             </Dictate>
             <Segmented label="Show" name="issue-view" options={ISSUE_VIEWS} value={view} onChange={setView} />
             <p className="muted-sm" aria-live="polite">
-              <Link to="/search" className="textlink small">Try AI search</Link> ·{' '}
               {filtering ? `Showing ${shown.length} of ${issues.length}` : `${issues.length} ${issues.length === 1 ? 'issue' : 'issues'}`}
             </p>
           </div>

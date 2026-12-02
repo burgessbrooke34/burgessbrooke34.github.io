@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { auth } from '../firebase.js';
 import { COMMUNITY_NAME } from '../firebase.config.js';
 import { useAuth } from '../lib/auth.jsx';
 import { useData, useOnline } from '../lib/data.jsx';
 import { Modal, firstName } from '../components/ui.jsx';
-import { CHAT_ENDPOINT } from './config.js';
 import { ChatError, streamChat } from './client.js';
 import { buildSystemPrompt, requestMessages } from './prompt.js';
 import { READ_TOOLS, WRITE_TOOLS, findTasks, parseArgs, planAction, runAction, undoAction } from './tools.js';
@@ -13,6 +11,7 @@ import { chatError } from './messages.js';
 import ActionCard from './ActionCard.jsx';
 import Markdown from './Markdown.jsx';
 import { ArrowUp, Speaker, Sparkle, Stop } from './icons.jsx';
+import { MicButton } from '../components/MicButton.jsx';
 import { speak, speechSupported, stopSpeaking } from './speech.js';
 import './assistant.css';
 
@@ -27,7 +26,7 @@ function loadReadAloud() {
   }
 }
 const MAX_ROUNDS = 3; // model calls per message, so a lookup can be followed by an answer
-const SUGGESTIONS = ['What needs a volunteer?', 'Show my tasks', 'Which issues are at risk?'];
+const SUGGESTIONS = ['What needs a volunteer?', 'Show my tasks', 'Anything due this week?', 'Find tasks about the garden'];
 
 function loadChat() {
   try {
@@ -188,10 +187,7 @@ export default function Assistant() {
       for (let round = 0; round < MAX_ROUNDS; round++) {
         const d = dataRef.current;
         const system = buildSystemPrompt({ communityName: COMMUNITY_NAME, ...d });
-        const token = await auth.currentUser.getIdToken();
         const { content, toolCalls } = await streamChat({
-          endpoint: CHAT_ENDPOINT,
-          token,
           messages: requestMessages(system, hist),
           signal: controller.signal,
           onText: (text) => {
@@ -203,7 +199,7 @@ export default function Assistant() {
 
         const reply = { role: 'assistant', content };
         if (toolCalls.length) {
-          reply.tool_calls = toolCalls.map((c) => ({ id: c.id, type: 'function', function: { name: c.name, arguments: c.arguments || '{}' } }));
+          reply.tool_calls = toolCalls.map((c) => ({ id: c.id, type: 'function', function: { name: c.name, arguments: c.arguments || '{}' }, thought_signature: c.thoughtSignature }));
         } else if (!content.trim()) {
           reply.content = "I don't have an answer for that.";
         }
@@ -393,7 +389,7 @@ export default function Assistant() {
                 <div className="assistant-empty enter">
                   <span className="assistant-spark"><Sparkle width="34" height="34" /></span>
                   <h2 className="headline-sm">Hi, {firstName(member.name)}.</h2>
-                  <p className="sub">Ask what needs a volunteer, take a task, update yours, or leave a comment. You'll confirm every change.</p>
+                  <p className="sub">Search in your own words, see what needs a volunteer, take a task, update yours, or leave a comment. Type or tap the mic. You'll confirm every change.</p>
                   <div className="chips">
                     {SUGGESTIONS.map((s) => (
                       <button key={s} type="button" className="chip" onClick={() => send(s)} disabled={!online}>{s}</button>
@@ -480,13 +476,14 @@ export default function Assistant() {
                   ref={attachInput}
                   className="composer-input"
                   rows={1}
-                  placeholder={online ? 'Ask about tasks, or ask me to do something' : 'Offline'}
+                  placeholder={online ? 'Ask or search anything' : 'Offline'}
                   value={draft}
                   maxLength={4000}
                   disabled={!online}
                   onChange={(e) => setDraft(e.target.value)}
                   onKeyDown={onKeyDown}
                 />
+                {!busy && online && <MicButton setValue={setDraft} maxLength={4000} label="Speak your message" className="composer-mic" />}
                 {busy ? (
                   <button type="button" className="send" onClick={stop} aria-label="Stop answering">
                     <Stop />

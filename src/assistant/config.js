@@ -1,5 +1,6 @@
-// The one switch for the whole assistant. Set VITE_ENABLE_ASSISTANT=true (and the Worker URL below) to turn it on.
-// Anything else, or a missing URL, turns it off: no button, no chat code loaded.
-// Both values are public. The model API key lives only in the Worker as a secret (see worker/).
-export const CHAT_ENDPOINT = (import.meta.env.VITE_CHAT_ENDPOINT || '').trim();
-export const ASSISTANT_ENABLED = import.meta.env.VITE_ENABLE_ASSISTANT === 'true' && CHAT_ENDPOINT !== '';
+// The assistant runs on Gemini through Firebase AI Logic, which requires App Check, so it turns on
+// once APP_CHECK_SITE_KEY is set in src/firebase.config.js. To switch it off anyway, build with
+// VITE_ENABLE_ASSISTANT=false (a repository variable on GitHub).
+import { APP_CHECK_SITE_KEY } from '../firebase.config.js';
+
+export const ASSISTANT_ENABLED = import.meta.env.VITE_ENABLE_ASSISTANT !== 'false' && Boolean(APP_CHECK_SITE_KEY);

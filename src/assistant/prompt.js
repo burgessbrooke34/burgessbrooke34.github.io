@@ -3,8 +3,9 @@ import { issueHealth } from '../lib/health.js';
 import { TASK_STATUS } from './tools.js';
 
 const ISSUE_STATUS = { open: 'Open', in_progress: 'In progress', resolved: 'Resolved' };
-const PROMPT_DATA_LIMIT = 12000;
-const REQUEST_CHAR_LIMIT = 22000;
+// Gemini takes long prompts, so the whole community fits; the limits only guard against runaway size.
+const PROMPT_DATA_LIMIT = 120000;
+const REQUEST_CHAR_LIMIT = 200000;
 const HISTORY_LIMIT = 24;
 
 // Removing angle brackets means member-written text can't close the data tag.
@@ -24,7 +25,7 @@ export function buildSystemPrompt({ communityName, uid, meName, members, issues,
 
   const load = new Map();
   for (const t of tasks) if (t.assigneeId && t.status !== 'done') load.set(t.assigneeId, (load.get(t.assigneeId) || 0) + 1);
-  const memberLines = members.map((m) => `- ${clean(m.name, 60)}${m.id === uid ? ' (you)' : ''}: ${load.get(m.id) || 0} open task(s)`);
+  const memberLines = members.map((m) => `- ${clean(m.name, 60)}${m.id === uid ? ' (you)' : ''} <${clean(m.email, 80)}>: ${load.get(m.id) || 0} open task(s)`);
 
   const active = issues.filter((i) => i.status !== 'resolved');
   const resolved = issues.filter((i) => i.status === 'resolved');
@@ -35,9 +36,9 @@ export function buildSystemPrompt({ communityName, uid, meName, members, issues,
     const its = tasksFor(issue.id);
     const health = issueHealth(its);
     const chunk = [
-      `- Issue "${clean(issue.title, 120)}" [${ISSUE_STATUS[issue.status] || issue.status}; health: ${health.label}; ${health.assigned} of ${health.total} tasks have someone] owner: ${holder(issue.ownerId)}`,
+      `- Issue "${clean(issue.title, 120)}" [${ISSUE_STATUS[issue.status] || issue.status}; health: ${health.label}; ${health.assigned} of ${health.total} tasks have someone] owner: ${holder(issue.ownerId)}; due: ${issue.dueDate || 'none'}`,
       issue.description ? `  Description: ${clean(issue.description, 300)}` : null,
-      ...its.map((t) => `  - Task id=${t.id} "${clean(t.title, 120)}" [${TASK_STATUS[t.status] || t.status}] held by: ${holder(t.assigneeId)}${t.description ? `. ${clean(t.description, 160)}` : ''}`),
+      ...its.map((t) => `  - Task id=${t.id} "${clean(t.title, 120)}" [${TASK_STATUS[t.status] || t.status}] held by: ${holder(t.assigneeId)}; due: ${t.dueDate || 'none'}${t.description ? `. ${clean(t.description, 160)}` : ''}`),
     ].filter(Boolean).join('\n');
     if (size + chunk.length > PROMPT_DATA_LIMIT) {
       omitted++;
@@ -47,11 +48,12 @@ export function buildSystemPrompt({ communityName, uid, meName, members, issues,
     size += chunk.length;
   }
   if (omitted) issueLines.push(`(${omitted} more active issue(s) not shown; use find_tasks to look them up)`);
-  if (resolved.length) issueLines.push(`Resolved issues: ${resolved.slice(0, 15).map((i) => `"${clean(i.title, 80)}"`).join(', ')}`);
+  if (resolved.length) issueLines.push(`Resolved issues: ${resolved.map((i) => `"${clean(i.title, 80)}"`).join(', ')}`);
 
   return [
     `You are the Many Hands assistant for ${clean(communityName, 80)}, a volunteer group. Many Hands shows which tasks still need someone.`,
-    'Help the member see what needs a volunteer, summarize issues, and act for them on a few things.',
+    'Help the member see what needs a volunteer, summarize issues, search the community data, and act for them on a few things.',
+    'Search: when asked to find something, match by meaning, not only exact words ("garden" also covers compost and planting). Understand dates relative to today: "this week", "overdue" (due before today and not done), "next month". List each match with its title, its issue, who holds it and when it is due.',
     '',
     'Actions (tools). The member sees a Confirm / Cancel card for every change, so never say a change is done until a tool result says "ok": true.',
     '- find_tasks: look up tasks by text, scope or status.',
@@ -84,14 +86,14 @@ export function buildSystemPrompt({ communityName, uid, meName, members, issues,
   ].join('\n');
 }
 
-// The fields the Worker accepts for each message.
+// The fields sent for each message. Tool calls keep Gemini's signature (see client.js).
 function wire(m) {
   if (m.role === 'tool') return { role: 'tool', tool_call_id: m.tool_call_id, content: m.content };
   if (m.role === 'assistant' && m.tool_calls?.length) return { role: 'assistant', content: m.content || '', tool_calls: m.tool_calls };
   return { role: m.role, content: m.content };
 }
 
-// System prompt plus as much recent history as fits the Worker's limits. It always starts the history on a
+// System prompt plus as much recent history as fits the limits. It always starts the history on a
 // user message, so a tool call is never separated from its result.
 export function requestMessages(system, history) {
   const recent = history.slice(-HISTORY_LIMIT).map(wire);
