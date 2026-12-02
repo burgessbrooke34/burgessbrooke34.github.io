@@ -47,6 +47,9 @@ export default function Home() {
   const mine = tasks.filter((t) => t.assigneeId === user.uid && t.status !== 'done' && issueTitle(t.issueId)).sort(bySoonestDue);
   const overdue = mine.filter((t) => isOverdue(t)).length;
   const soon = mine.filter((t) => dueThisWeek(t, now)).length;
+  // The tile opens the calendar on the day of your most overdue task, or your next due task.
+  const tileTask = overdue ? mine.find((t) => isOverdue(t)) : mine.find((t) => dueThisWeek(t, now));
+  const tileTo = tileTask ? `/calendar?d=${tileTask.dueDate}` : '/calendar';
 
   // Issues where most tasks still have nobody, worst first.
   const needHelp = issues
@@ -79,7 +82,7 @@ export default function Home() {
             <span className="stat-num">{open.length}</span>
             <span className="stat-label">Need someone</span>
           </button>
-          <Link to="/calendar" className={`stat-tile${overdue ? ' is-warn' : ''}`}>
+          <Link to={tileTo} state={tileTask ? { taskId: tileTask.id } : undefined} className={`stat-tile${overdue ? ' is-warn' : ''}`}>
             <span className="stat-num">{overdue || soon}</span>
             <span className="stat-label">{overdue ? 'Overdue' : 'Due this week'}</span>
           </Link>

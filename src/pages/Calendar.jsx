@@ -1,4 +1,5 @@
-import { Link, useSearchParams } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { COMMUNITY_NAME } from '../firebase.config.js';
 import { useAuth } from '../lib/auth.jsx';
 import { useData } from '../lib/data.jsx';
@@ -71,7 +72,7 @@ function DayCell({ day, entries, inMonth, isToday, isSelected, onSelect }) {
   );
 }
 
-function AgendaRow({ entry }) {
+function AgendaRow({ entry, highlight }) {
   const { user } = useAuth();
   const { nameOf } = useData();
   const { kind, item, issue, to } = entry;
@@ -81,7 +82,7 @@ function AgendaRow({ entry }) {
     : `Part of ${issue.title} · ${item.assigneeId ? `Assigned to ${who(item.assigneeId)}` : 'No one yet'}`;
   return (
     <li>
-      <Link to={to} className="card agenda-row">
+      <Link to={to} className={`card agenda-row${highlight ? ' is-highlight' : ''}`}>
         <span className="row-badges">
           <span className={`badge ${kind === 'issue' ? 'tone-open' : 'tone-todo'}`}>{kind === 'issue' ? 'Issue' : 'Task'}</span>
           <StatusBadge status={item.status} />
@@ -96,6 +97,10 @@ function AgendaRow({ entry }) {
 
 export default function CalendarPage() {
   const [params, setParams] = useSearchParams();
+  // Home's Overdue / Due this week tile links here with the task, to show that day's list right away.
+  const { state } = useLocation();
+  const focusTask = state?.taskId;
+  const agendaRef = useRef(null);
   const { byDay, undated } = useDueEntries();
   const today = todayISO();
   const selected = isISODate(params.get('d')) ? params.get('d') : today;
@@ -108,7 +113,11 @@ export default function CalendarPage() {
 
   const monthTitle = parseLocal(`${month}-01`).toLocaleDateString([], { month: 'long', year: 'numeric' });
   const selectedDate = parseLocal(selected).toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
-  const dayEntries = byDay.get(selected) || [];
+  // The task you came to see goes first.
+  const dayEntries = [...(byDay.get(selected) || [])].sort((a, b) => (b.item.id === focusTask) - (a.item.id === focusTask));
+  useEffect(() => {
+    if (focusTask) agendaRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [focusTask]);
 
   return (
     <>
@@ -147,11 +156,11 @@ export default function CalendarPage() {
             ))}
           </div>
 
-          <div className="cal-agenda">
+          <div className="cal-agenda" ref={agendaRef}>
             <h2 className="headline-sm">{selected === today ? `Today, ${selectedDate}` : selectedDate}.</h2>
             {dayEntries.length ? (
               <ul className="agenda">
-                {dayEntries.map((e) => <AgendaRow key={`${e.kind}-${e.item.id}`} entry={e} />)}
+                {dayEntries.map((e) => <AgendaRow key={`${e.kind}-${e.item.id}`} entry={e} highlight={e.item.id === focusTask} />)}
               </ul>
             ) : (
               <p className="empty">Nothing is due {selected === today ? 'today' : 'this day'}.</p>
