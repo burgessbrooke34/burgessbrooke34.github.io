@@ -107,7 +107,7 @@ export default function Home() {
           )}
         </Section>
 
-        <Section id="h-open" title="Needs someone" hint="Take one and it’s yours." to="/issues" toLabel="Browse issues">
+        <Section id="h-open" title="Needs someone" hint="Take one and it’s yours." to="/open" toLabel="Browse unclaimed tasks">
           {open.length ? (
             <div className="home-list">
               {open.slice(0, 4).map((task) => <OpenTaskCard key={task.id} task={task} issueTitle={issueTitle(task.issueId)} />)}

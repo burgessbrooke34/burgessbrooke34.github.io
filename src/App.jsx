@@ -13,6 +13,7 @@ import IssueForm from './pages/IssueForm.jsx';
 import TaskPanel from './pages/TaskPanel.jsx';
 import TaskForm from './pages/TaskForm.jsx';
 import CalendarPage from './pages/Calendar.jsx';
+import OpenTasks from './pages/OpenTasks.jsx';
 import Members from './pages/Members.jsx';
 import MemberProfile from './pages/MemberProfile.jsx';
 import Messages from './pages/Messages.jsx';
@@ -48,6 +49,7 @@ function Gate() {
               </Route>
             </Route>
             <Route path="calendar" element={<CalendarPage />} />
+            <Route path="open" element={<OpenTasks />} />
             <Route path="members" element={<Members />} />
             <Route path="members/:memberId" element={<MemberProfile />} />
             <Route path="messages" element={<Messages />} />
