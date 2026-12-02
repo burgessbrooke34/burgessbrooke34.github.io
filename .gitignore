@@ -1,0 +1,11 @@
+node_modules/
+dist/
+dev-dist/
+*.log
+.firebase/
+.firebaserc
+.env.local
+.claude/
+# Local secrets for `wrangler dev` (the OpenRouter key). Never commit.
+worker/.dev.vars
+worker/.wrangler/
