@@ -23,12 +23,12 @@ const dueThisWeek = (t, now) => t.dueDate && parseLocal(t.dueDate) - now < WEEK;
 function Section({ id, title, hint, to, toLabel, children }) {
   return (
     <section aria-labelledby={id} className="home-section">
-      <div className="home-section-head">
-        <div>
+      <div>
+        <div className="home-section-head">
           <h2 id={id} className="home-title">{title}</h2>
-          {hint && <p className="home-hint">{hint}</p>}
+          {to && <Link to={to} className="textlink small">{toLabel}<Icons.chevron /></Link>}
         </div>
-        {to && <Link to={to} className="textlink small">{toLabel}<Icons.chevron /></Link>}
+        {hint && <p className="home-hint">{hint}</p>}
       </div>
       {children}
     </section>

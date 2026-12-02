@@ -733,3 +733,7 @@ textarea.field { padding: var(--space-3) var(--space-4); line-height: 1.4; resiz
 .home-section { scroll-margin-top: 72px; } .home-title { scroll-margin-top: 72px; }
 .agenda-row.is-highlight { outline: 2px solid var(--accent); outline-offset: -2px; } .cal-agenda { scroll-margin-top: 72px; }
 .home-section-head { flex-wrap: wrap; row-gap: var(--space-2); } .home-section-head > div { flex: 1 1 220px; }
+/* Title and its link share one row, even on a phone. */
+.home-section-head { flex-wrap: nowrap; align-items: baseline; }
+.home-section-head > .home-title { flex: 0 1 auto; min-width: 0; }
+@media (max-width: 420px) { .home-title { font-size: 21px; } .home-section-head .textlink { font-size: 14px; } }
