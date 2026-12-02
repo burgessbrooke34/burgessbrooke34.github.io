@@ -229,6 +229,12 @@ export default function Assistant() {
         if (awaiting || !lookedUp) break;
         setPhase('waiting');
       }
+      // Never leave a question without a visible answer (for example, if every round was a lookup).
+      const turn = hist.slice(history.length);
+      const proposedChange = turn.some((m) => m.tool_calls?.some((c) => WRITE_TOOLS.has(c.function.name)));
+      if (!proposedChange && !turn.some((m) => m.role === 'assistant' && m.content?.trim())) {
+        hist = [...hist, { role: 'assistant', content: "I couldn't find an answer to that. Try asking a different way, for example with a task or issue name." }];
+      }
       setMessages(hist);
       // With read aloud on, speak the finished reply (every text part the model wrote this turn).
       if (readAloudRef.current) {

@@ -41,7 +41,8 @@ export function findTasks(args, ctx) {
     if (scope === 'needs_someone' && (task.assigneeId || task.status === 'done')) continue;
     if (scope === 'mine' && task.assigneeId !== ctx.uid) continue;
     if (status && task.status !== status) continue;
-    const text = `${task.title} ${task.description || ''} ${issue.title}`.toLowerCase();
+    // Also matches who holds it, so a member's name finds their tasks.
+    const text = `${task.title} ${task.description || ''} ${issue.title} ${task.assigneeId ? ctx.nameOf(task.assigneeId) : ''}`.toLowerCase();
     if (query && !text.includes(query)) continue;
     rows.push({
       task_id: task.id,

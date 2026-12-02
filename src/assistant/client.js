@@ -21,7 +21,7 @@ export const toolDeclarations = (Schema) => {
       description: 'Look up tasks. Read-only.',
       parameters: Schema.object({
         properties: {
-          query: Schema.string({ description: 'Words to match in a task or issue title or description.' }),
+          query: Schema.string({ description: "Words to match in a task's title, description, issue title, or the name of the member holding it." }),
           scope: Schema.enumString({ enum: ['needs_someone', 'mine', 'all'], description: 'needs_someone = nobody holds it; mine = held by the member.' }),
           status: status(),
         },
