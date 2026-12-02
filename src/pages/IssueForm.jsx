@@ -6,6 +6,7 @@ import { useAction } from '../lib/errors.js';
 import { createIssue, updateIssue } from '../lib/api.js';
 import { hasUnsavedChanges } from '../lib/forms.js';
 import { Avatar, ConfirmRow, ErrorNote, FormHead, ISSUE_STATUS, Modal, Segmented, firstName } from '../components/ui.jsx';
+import { Dictate } from '../components/MicButton.jsx';
 
 export default function IssueForm() {
   const { issueId } = useParams();
@@ -74,10 +75,10 @@ export default function IssueForm() {
       )}
       <form className="form" aria-label={isEdit ? 'Edit issue' : 'New issue'} onSubmit={submit}>
         <label className="lbl">Title
-          <input className="field" type="text" required maxLength={120} placeholder="e.g. Spring Coat Drive" value={title} onChange={(e) => setTitle(e.target.value)} />
+          <Dictate setValue={setTitle} maxLength={120}><input className="field" type="text" required maxLength={120} placeholder="e.g. Spring Coat Drive" value={title} onChange={(e) => setTitle(e.target.value)} /></Dictate>
         </label>
         <label className="lbl">Description
-          <textarea className="field" rows={4} maxLength={2000} placeholder="What's this about? Where?" value={description} onChange={(e) => setDescription(e.target.value)} />
+          <Dictate setValue={setDescription} maxLength={2000}><textarea className="field" rows={4} maxLength={2000} placeholder="What's this about? Where?" value={description} onChange={(e) => setDescription(e.target.value)} /></Dictate>
         </label>
         <label className="lbl">Due date
           <input className="field" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />

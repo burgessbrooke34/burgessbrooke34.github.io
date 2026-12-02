@@ -27,3 +27,8 @@ export const firebaseConfig = {
 };
 // Shown as a small label at the top of screens in the design. Change it to your group's name.
 export const COMMUNITY_NAME = 'My Community';
+
+// AI search (Firebase AI Logic) needs App Check. Paste the reCAPTCHA Enterprise *site key* here:
+// Firebase console > Security > App Check > Apps > your web app > reCAPTCHA Enterprise.
+// Site keys are public, like the config above. Leave it empty to turn AI search off.
+export const APP_CHECK_SITE_KEY = '';

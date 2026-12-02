@@ -18,6 +18,7 @@ import {
   firstName,
   workloadLabel,
 } from '../components/ui.jsx';
+import { Dictate } from '../components/MicButton.jsx';
 
 export default function TaskForm() {
   const { issueId: routeIssueId, taskId } = useParams();
@@ -173,28 +174,32 @@ export default function TaskForm() {
         <label className="lbl">
           Title
 
-          <input
-            className="field"
-            type="text"
-            required
-            maxLength={120}
-            placeholder="e.g. Bring 2 folding tables"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-          />
+          <Dictate setValue={setTitle} maxLength={120}>
+            <input
+              className="field"
+              type="text"
+              required
+              maxLength={120}
+              placeholder="e.g. Bring 2 folding tables"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+            />
+          </Dictate>
         </label>
 
         <label className="lbl">
           Description
 
-          <textarea
-            className="field"
-            rows={4}
-            maxLength={2000}
-            placeholder="What does this involve? Where?"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-          />
+          <Dictate setValue={setDescription} maxLength={2000}>
+            <textarea
+              className="field"
+              rows={4}
+              maxLength={2000}
+              placeholder="What does this involve? Where?"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+            />
+          </Dictate>
         </label>
 
         {/* Software Change 2: Due date confirmation */}

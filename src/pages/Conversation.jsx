@@ -7,6 +7,7 @@ import { friendlyError, useAction } from '../lib/errors.js';
 import { Avatar, ErrorNote, formatWhen } from '../components/ui.jsx';
 import { TopBar } from '../components/Layout.jsx';
 import { MAX_CHAT_MESSAGE_LENGTH } from '../lib/chat-contract.js';
+import { MicButton } from '../components/MicButton.jsx';
 
 export default function Conversation() {
   const { conversationId } = useParams();
@@ -110,6 +111,7 @@ export default function Conversation() {
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
             />
+            <MicButton setValue={setDraft} maxLength={MAX_CHAT_MESSAGE_LENGTH} label="Speak a message" />
             <button type="submit" className="pill" disabled={busy || !conversation || !draft.trim()}>Send</button>
           </form>
           <ErrorNote>{error}</ErrorNote>

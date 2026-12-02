@@ -42,6 +42,7 @@ export default function Home() {
         </p>
         <div className="hero-actions">
           <button type="button" className="pill" onClick={scrollToOpen}>See open tasks</button>
+          <Link to="/search" className="pill pill-plain"><Icons.sparkle width={18} height={18} /> &nbsp;Ask AI</Link>
           <Link to="/issues" className="textlink">All issues<Icons.chevron /></Link>
         </div>
       </section>

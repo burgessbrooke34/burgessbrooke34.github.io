@@ -6,6 +6,7 @@ import { useAction } from '../lib/errors.js';
 import { addComment, deleteComment, deleteTask, updateComment, updateTask } from '../lib/api.js';
 import { TakeButton } from '../components/cards.jsx';
 import { Avatar, ConfirmRow, DueBadge, ErrorNote, Icons, LockNote, Modal, Segmented, StatusBadge, TASK_STATUS, firstName, formatWhen, workloadLabel } from '../components/ui.jsx';
+import { MicButton } from '../components/MicButton.jsx';
 
 function Comment({ comment }) {
   const { user } = useAuth();
@@ -94,6 +95,7 @@ function Comments({ taskId }) {
       <form className="comment-form" aria-label="Add a comment" onSubmit={post}>
         <label className="sr-only" htmlFor="new-comment">Add a comment</label>
         <input id="new-comment" className="field" type="text" required maxLength={2000} placeholder="Add a comment" value={draft} onChange={(e) => setDraft(e.target.value)} />
+        <MicButton setValue={setDraft} maxLength={2000} label="Speak a comment" />
         <button type="submit" className="pill" disabled={busy || !draft.trim()}>Post</button>
       </form>
       <ErrorNote>{error}</ErrorNote>

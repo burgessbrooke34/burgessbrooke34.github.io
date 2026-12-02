@@ -4,6 +4,7 @@ import { useData, useIssueComments } from '../lib/data.jsx';
 import { useAction } from '../lib/errors.js';
 import { addIssueComment, deleteIssueComment, updateIssueComment } from '../lib/api.js';
 import { Avatar, ConfirmRow, ErrorNote, formatWhen } from './ui.jsx';
+import { MicButton } from './MicButton.jsx';
 
 // Discussion about an issue as a whole. Task comments live on each task's panel.
 // Ids here are prefixed "issue-" so they never clash with a task panel open on top of the issue.
@@ -98,6 +99,7 @@ export default function IssueComments({ issueId }) {
         <form className="comment-form" aria-label="Add a comment on this issue" onSubmit={post}>
           <label className="sr-only" htmlFor="new-issue-comment">Add a comment on this issue</label>
           <input id="new-issue-comment" className="field" type="text" required maxLength={2000} placeholder="Add to the discussion" value={draft} onChange={(e) => setDraft(e.target.value)} />
+          <MicButton setValue={setDraft} maxLength={2000} label="Speak a comment" />
           <button type="submit" className="pill" disabled={busy || !draft.trim()}>Post</button>
         </form>
         <ErrorNote>{error}</ErrorNote>

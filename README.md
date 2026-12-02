@@ -107,6 +107,20 @@ To remove an admin, delete their document from `admins`.
 
 **What kicking does:** it adds the person to `bans`, deletes their profile, and puts their tasks back to Unclaimed. Their login still exists, but the rules refuse everything they try and the app tells them they've been removed. An admin can undo this from **Admin > Removed > Let back in**, which puts their profile back as it was. Their old tasks stay Unclaimed. To delete the login itself, use **Authentication > Users** in the console.
 
+## Voice to text and AI search
+
+**Voice to text.** A mic button sits in the search boxes, the issue and task forms, comment boxes and chat. Tap it, speak, and the words are added to the field. It uses the browser's built-in speech recognition (Chrome, Edge, Safari), so there is nothing to set up. In browsers without it (Firefox) the mic buttons are hidden.
+
+**AI search** (**Home > Ask AI**, or **Issues > Try AI search**). Ask in your own words, such as "unclaimed tasks due this week" or "what is Maria working on?". The app sends the question and a compact list of issues, tasks and members to Gemini through [Firebase AI Logic](https://firebase.google.com/docs/ai-logic), which returns a short answer and the matching records. Nothing runs on a server of ours and no API key is stored in the repo.
+
+To turn AI search on:
+
+1. In the Firebase console, open **AI Services > AI Logic > Get started** and choose the **Gemini Developer API**.
+2. Open **Security > App Check > Apps**, select the web app, choose **reCAPTCHA Enterprise**, and create a site key with your GitHub Pages domain (for example `username.github.io`). Firebase AI Logic requires App Check.
+3. Paste the site key into `APP_CHECK_SITE_KEY` in [`src/firebase.config.js`](src/firebase.config.js) and push. Site keys are public, like the rest of that file.
+
+The model is set by `AI_MODEL` in [`src/lib/ai-search.js`](src/lib/ai-search.js).
+
 ## Run the tests
 
 The rules tests need Java 21 or newer for the Firebase emulator. The first run downloads the emulator.

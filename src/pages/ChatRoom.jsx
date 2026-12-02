@@ -13,6 +13,7 @@ import {
 } from '../lib/public-chat.js';
 import { Avatar, ConfirmRow, ErrorNote, formatWhen } from '../components/ui.jsx';
 import { TopBar } from '../components/Layout.jsx';
+import { MicButton } from '../components/MicButton.jsx';
 
 function RoomMessage({ roomId, message }) {
   const { user, isAdmin } = useAuth();
@@ -170,6 +171,7 @@ export default function ChatRoom() {
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
             />
+            <MicButton setValue={setDraft} maxLength={MAX_ROOM_MESSAGE_LENGTH} label="Speak a message" />
             <button type="submit" className="pill" disabled={busy || !room || !draft.trim()}>Send</button>
           </form>
           <ErrorNote>{error}</ErrorNote>
