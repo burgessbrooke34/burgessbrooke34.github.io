@@ -7,7 +7,7 @@ import { HealthBadge } from '../components/ui.jsx';
 import { Dictate } from '../components/MicButton.jsx';
 import { bySoonestDue } from '../lib/dates.js';
 
-// Every task nobody has taken yet, soonest due first, with a search box.
+// Every task nobody has taken yet, soonest due first, with a search by task name.
 export default function OpenTasks() {
   const { issues, tasks } = useData();
   const [search, setSearch] = useState('');
@@ -17,10 +17,7 @@ export default function OpenTasks() {
   const open = tasks.filter((t) => t.status === 'todo' && !t.assigneeId && issueTitle(t.issueId)).sort(bySoonestDue);
   const words = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const shown = words.length
-    ? open.filter((t) => {
-        const text = `${t.title} ${t.description || ''} ${issueTitle(t.issueId)}`.toLowerCase();
-        return words.every((w) => text.includes(w));
-      })
+    ? open.filter((t) => words.every((w) => t.title.toLowerCase().includes(w)))
     : open;
 
   return (
@@ -37,13 +34,13 @@ export default function OpenTasks() {
         <div className="band-inner">
           {open.length > 0 && (
             <div className="list-tools" role="search">
-              <label className="sr-only" htmlFor="open-search">Search unclaimed tasks</label>
+              <label className="sr-only" htmlFor="open-search">Search unclaimed tasks by name</label>
               <Dictate setValue={setSearch}>
                 <input
                   id="open-search"
                   type="search"
                   className="field"
-                  placeholder="Search by task or issue"
+                  placeholder="Search by task name"
                   autoComplete="off"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
